@@ -8,9 +8,24 @@ from steam import search_games, game_details
 AVATAR = str(Path(__file__).parent / 'assets' / 'lord_gabe.png')
 st.set_page_config(page_title="Lord Gabe's Wise Words", page_icon=AVATAR, layout='wide')
 st.markdown("""<style>
-.block-container {max-width: 1100px; padding-top: 2rem;}
-.gabe-header {display:flex; align-items:center; gap:24px; padding:12px 0 22px; border-bottom:1px solid #77613e; margin-bottom:20px;}
-.gabe-header img {width:110px; height:auto; image-rendering:pixelated;}
+.block-container {
+    max-width: 1600px !important;
+    width: 94% !important;
+    margin: 1.25rem auto 1rem !important;
+    padding: 1.4rem 1.6rem !important;
+    border: 2px solid #8f784b;
+    border-radius: 16px;
+    background: #161e2b;
+    box-shadow: 0 8px 28px rgba(0,0,0,.22);
+    box-sizing: border-box;
+}
+[data-testid="stAppViewContainer"] {background: #101722;}
+[data-testid="stMainBlockContainer"] {margin-top: 3.5rem !important;}
+[data-testid="stVerticalBlock"] {gap: 0.65rem;}
+.st-key-quest_history {height: clamp(260px, calc(100dvh - 320px), 850px) !important; overflow-y: auto !important; border: 1px solid #b89550; border-radius: 9px; padding: 0.65rem;}
+@media (max-width: 700px) {.block-container {width: 96% !important; padding: 0.8rem !important; border-radius: 10px;} .st-key-quest_history {height: 55vh !important;}}
+.gabe-header {display:flex; align-items:center; gap:16px; padding:4px 0 12px; border-bottom:1px solid #77613e; margin-bottom:8px;}
+.gabe-header img {width:90px; height:auto; image-rendering:pixelated;}
 .gabe-header h1 {color:#ebcf92; font-size:clamp(24px,4vw,38px); margin:4px 0; padding:0;}
 .gabe-header small {color:#c6a665;}
 .gabe-header p {color:#b9c5d3; margin:0;}
@@ -30,6 +45,27 @@ st.markdown("""<style>
 [data-testid="stChatInput"]:focus-within, [data-baseweb="input"]:focus-within,
 [data-baseweb="select"]:focus-within, button:focus-visible {outline:2px solid #ebcf92; outline-offset:2px;}
 .stTabs [aria-selected="true"] {border-color:#ebcf92;}
+
+/* Larger desktop layout; preserve the existing palette and frame. */
+html {font-size: 18px !important;}
+.block-container, [data-testid="stMainBlockContainer"] {
+    max-width: none !important;
+    width: 96% !important;
+    margin: 3rem auto 0.75rem !important;
+    padding: 1.1rem 1.5rem !important;
+}
+.gabe-header img {width:110px;}
+.gabe-header h1 {font-size:clamp(26px, 3vw, 44px);}
+.gabe-header small {font-size:0.85rem;}
+[data-testid="stChatMessage"] p, [data-testid="stChatMessage"] td, [data-testid="stChatMessage"] th {font-size:1rem;}
+[data-testid="stWidgetLabel"] p, [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input, [data-baseweb="select"] {font-size:1rem;}
+.st-key-quest_history {height:clamp(300px, calc(100dvh - 350px), 1200px) !important; max-height:none !important; overflow-y:auto !important;}
+@media (max-width:700px) {
+    html {font-size:16px !important;}
+    .block-container, [data-testid="stMainBlockContainer"] {width:96% !important; padding:0.8rem !important;}
+    .gabe-header img {width:75px;}
+    .st-key-quest_history {height:55vh !important;}
+}
 </style>""", unsafe_allow_html=True)
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -56,8 +92,8 @@ if 'results' not in st.session_state:
     st.session_state.results = []
 
 avatar_data = base64.b64encode(Path(AVATAR).read_bytes()).decode('ascii')
-st.markdown(f"""<div class="gabe-header"><img src="data:image/png;base64,{avatar_data}" alt="Lord Gabe"><div><small>STEAM AI ASSISTANCE SCOUT</small><h1>Lord Gabe's Wise Words</h1><p>Your guide to the vast Steam library.</p></div></div>""", unsafe_allow_html=True)
-left, main = st.columns([1, 2.1], gap='medium')
+st.markdown(f"""<div class="gabe-header"><img src="data:image/png;base64,{avatar_data}" alt="Lord Gabe"><div><small>S.A.A.S. — STEAM AI ASSISTANCE SCOUT</small><h1>Lord Gabe's Wise Words</h1><p>Your guide to the vast Steam library.</p></div></div>""", unsafe_allow_html=True)
+left, main = st.columns([1, 3], gap='medium')
 with left, st.container(border=True):
     st.markdown('**Player Profile**')
     cpu = st.text_input('Processor', placeholder='Your CPU')
@@ -123,18 +159,23 @@ with explorer:
 
 with chat:
     st.caption('Speak with the guardian of the library.')
-    with st.chat_message('assistant', avatar=AVATAR):
-        st.markdown('**Lord Gabe**')
-        st.write('Welcome, traveler! Looking for your next adventure, checking your equipment, or just here to chill?')
-    for message in st.session_state.messages:
-        with st.chat_message(message['role'], avatar=AVATAR if message['role'] == 'assistant' else None):
-            st.markdown('**Lord Gabe**' if message['role'] == 'assistant' else '**You**')
-            st.markdown(message['content'])
+    try:
+        history_panel = st.container(height=520, border=True, key='quest_history')
+    except TypeError:
+        history_panel = st.container(height=520, border=True)
+    with history_panel:
+        with st.chat_message('assistant', avatar=AVATAR):
+            st.markdown('**Lord Gabe**')
+            st.write('Welcome, traveler! Looking for your next adventure, checking your equipment, or just here to chill?')
+        for message in st.session_state.messages:
+            with st.chat_message(message['role'], avatar=AVATAR if message['role'] == 'assistant' else None):
+                st.markdown('**Lord Gabe**' if message['role'] == 'assistant' else '**You**')
+                st.markdown(message['content'])
     prompt = st.chat_input('Speak, traveler...')
     if prompt:
-        with st.chat_message('user'):
+        with history_panel, st.chat_message('user'):
             st.markdown(prompt)
-        with st.chat_message('assistant', avatar=AVATAR):
+        with history_panel, st.chat_message('assistant', avatar=AVATAR):
             if blocked(prompt + ' ' + cpu + ' ' + gpu):
                 answer = REFUSAL
             elif not get_key():

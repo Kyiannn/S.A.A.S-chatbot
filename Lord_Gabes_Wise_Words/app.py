@@ -67,7 +67,7 @@ with left, st.container(border=True):
     genre = st.selectbox('Favorite genre', ['Any genre', 'Action', 'Adventure', 'RPG', 'Simulation', 'Strategy', 'Horror', 'Co-op', 'Indie'])
     genres = [] if genre == 'Any genre' else [genre]
     with st.expander('AI settings'):
-        model = st.text_input('Groq model ID', value='llama-3.3-70b-versatile')
+        model = st.text_input('Groq model ID', value='openai/gpt-oss-120b')
         temperature = st.slider('Creativity', 0.0, 1.0, 0.5, 0.1)
     if st.button('New adventure'):
         st.session_state.messages = []
